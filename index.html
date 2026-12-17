@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interval Tree in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Interval Tree in 3D</h1>
+  <p>Insert, delete and search intervals and watch the tree change step by step. Drag the 3D view to rotate it, scroll to zoom. The flat diagram below it shows the same tree.</p>
+</header>
+
+<main>
+  <div id="stage">
+    <div id="view" aria-label="3D interval tree"></div>
+    <h2 class="cap">Flat diagram</h2>
+    <svg id="flat" role="img" aria-label="Interval tree diagram with number line"></svg>
+  </div>
+  <aside>
+    <section>
+      <h2>Insert or delete an interval</h2>
+      <div class="row">
+        <label>Low <input id="lo" type="number" min="0" max="40" value="12"></label>
+        <label>High <input id="hi" type="number" min="0" max="40" value="18"></label>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="ins" class="go">Insert</button><button id="del" class="red">Delete</button></div>
+    </section>
+    <section>
+      <h2>Search for an overlap</h2>
+      <div class="row">
+        <label>From <input id="qlo" type="number" min="0" max="40" value="22"></label>
+        <label>To <input id="qhi" type="number" min="0" max="40" value="25"></label>
+        <button id="find" class="go">Search</button>
+      </div>
+    </section>
+    <section class="row wrap">
+      <button id="sample">Textbook example</button>
+      <button id="random">Random tree</button>
+      <button id="clear">Clear</button>
+    </section>
+    <section class="row wrap">
+      <button id="zin" aria-label="Zoom in">Zoom +</button>
+      <button id="zout" aria-label="Zoom out">Zoom −</button>
+      <button id="fit">Reset view</button>
+      <span class="hint">Drag: rotate. Right-drag or Shift-drag: move. Wheel: zoom.</span>
+    </section>
+    <section>
+      <h2>Step log</h2>
+      <div id="log" role="log" aria-live="polite"></div>
+    </section>
+    <section class="legend">
+      <span><i style="background:#4f8cff"></i>interval</span>
+      <span><i style="background:#ff4d8d"></i>just added</span>
+      <span><i style="background:#ffa726"></i>checking now</span>
+      <span><i style="background:#5b6684"></i>passed, no overlap</span>
+      <span><i style="background:#2ecc71"></i>overlap found</span>
+      <span><i style="background:#ff3b3b"></i>being deleted</span>
+    </section>
+  </aside>
+</main>
+
+<article>
+  <h2>How to read the scene</h2>
+  <p>Each circle is a node holding an interval <b>[low, high]</b> and a <b>max</b>: the largest high value anywhere in that node's subtree. Nodes are ordered by their low value, so a left child always starts earlier than its parent. Below the tree, every interval is drawn as a bar on a number line from 0 to 40. In 3D, a line links a highlighted node to its bar. The yellow band is the range you are searching for.</p>
+
+  <h2>Insert</h2>
+  <p>Compare the new low value with each node, going left if it is smaller and right otherwise, until you reach an empty spot. Every node on the way down has the new interval in its subtree, so its max grows if the new high value is larger.</p>
+
+  <h2>Delete</h2>
+  <p>Find the node the same way. A leaf is simply removed. A node with one child is replaced by that child. A node with two children takes the interval of its in-order successor (the smallest low value in its right subtree), and the successor is removed instead. Max values along the path are then recomputed.</p>
+
+  <h2>Search</h2>
+<pre>x = root
+while x != null and not overlaps(x.interval, [a, b]):
+    if x.left != null and x.left.max >= a:
+        x = x.left
+    else:
+        x = x.right
+return x</pre>
+  <p>Two intervals overlap when <code>x.low ≤ b</code> and <code>a ≤ x.high</code>. If the left child's max is below <code>a</code>, nothing in the left subtree can reach the range, so the whole subtree is skipped.</p>
+
+  <h2>Cost</h2>
+  <p>Insert, delete and search each follow one path from the root, so they take O(h) time, where h is the tree height. A balanced tree (red-black or AVL) keeps that at O(log n). This demo uses a plain binary search tree to keep the idea clear, so inserting intervals in sorted order makes it lean to one side.</p>
+</article>
+
+<footer>Built with three.js. Interval tree: a binary search tree on low endpoints, augmented with max.</footer>
+
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
